@@ -61,18 +61,15 @@ if sentry_dsn:
     from sentry_sdk.integrations.django import DjangoIntegration
     from sentry_sdk.integrations.logging import LoggingIntegration
 
-    def ignore_disallowedhost(event, hint):
-        if event.get("logger", None) == "django.security.DisallowedHost":
-            return None
-        return event
+    from page.sentry import filter_sentry_event
 
     sentry_sdk.init(
         dsn=sentry_dsn,
-        before_send=ignore_disallowedhost,
+        before_send=filter_sentry_event,
         integrations=[
             LoggingIntegration(
-                level=logging.INFO,        # Capture info and above as breadcrumbs
-                event_level=logging.INFO   # Send records as events
+                level=logging.WARNING,        # Capture info and above as breadcrumbs
+                event_level=logging.WARNING   # Send records as events
             ),
             DjangoIntegration(),
         ],
