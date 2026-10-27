@@ -1,30 +1,27 @@
-
 """Blog listing and blog detail pages."""
+
 from django import forms
 from django.contrib import messages
 from django.db import models
 from django.shortcuts import render
 from django.template.defaultfilters import slugify
-
-from modelcluster.models import ClusterableModel
-from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from modelcluster.contrib.taggit import ClusterTaggableManager
-
+from modelcluster.fields import ParentalKey, ParentalManyToManyField
+from modelcluster.models import ClusterableModel
 from taggit.models import Tag, TaggedItemBase
-
 from wagtail.admin.panels import (
     FieldPanel,
     InlinePanel,
     MultiFieldPanel,
 )
-from wagtail.fields import StreamField
-from wagtail.models import Page, Orderable
 from wagtail.contrib.routable_page.models import RoutablePageMixin, route
+from wagtail.fields import StreamField
+from wagtail.models import Orderable, Page
 from wagtail.snippets.models import register_snippet
 
-from .utils import unique_slugify
-
 from page.blocks import BaseStreamBlock
+
+from .utils import unique_slugify
 
 
 @register_snippet
@@ -41,15 +38,11 @@ class Author(ClusterableModel):
     to the database.
     https://github.com/wagtail/django-modelcluster
     """
+
     first_name = models.CharField("First name", max_length=254)
     last_name = models.CharField("Last name", max_length=254)
     email = models.EmailField(blank=True)
-    slug = models.SlugField(
-        max_length=255,
-        unique=True,
-        null=True,
-        blank=True
-    )
+    slug = models.SlugField(max_length=255, unique=True, null=True, blank=True)
     image = models.ForeignKey(
         "wagtailimages.Image",
         on_delete=models.PROTECT,
@@ -84,7 +77,7 @@ class Author(ClusterableModel):
     # save model and create unique slug url
     def save(self, *args, **kwargs):
         if not self.slug:
-            slug = slugify(f"{ self.first_name }-{ self.last_name }")
+            slug = slugify(f"{self.first_name}-{self.last_name}")
             unique_slugify(self, slug)
         return super().save(*args, **kwargs)
 
@@ -103,7 +96,9 @@ class ArticlePeopleRelationship(Orderable, models.Model):
     """
 
     page = ParentalKey(
-        "ArticlePage", related_name="article_person_relationship", on_delete=models.CASCADE
+        "ArticlePage",
+        related_name="article_person_relationship",
+        on_delete=models.CASCADE,
     )
     author = models.ForeignKey(
         "Author", related_name="person_article_relationship", on_delete=models.CASCADE
@@ -123,8 +118,8 @@ class ArticleCategory(models.Model):
         blank=True,
         allow_unicode=True,
         max_length=255,
-        help_text='A slug to identify articles by this category.\
-        This is auto-generated on save',
+        help_text="A slug to identify articles by this category.\
+        This is auto-generated on save",
     )
 
     panels = [
@@ -161,6 +156,7 @@ class ArticlePageTag(TaggedItemBase):
 
 class ArticleIndexPage(RoutablePageMixin, Page):
     """Index page lists all the Article  Pages."""
+
     pass
 
     # Speficies that only ArticlePage objects can live under this index page
@@ -237,7 +233,7 @@ class ArticlePage(Page):
     tags = ClusterTaggableManager(through=ArticlePageTag, blank=True)
 
     # Specifies that these pages can only be created with ArticleIndexPage types.
-    parent_page_types = ['ArticleIndexPage']
+    parent_page_types = ["ArticleIndexPage"]
 
     # Specifies what content types can exist as children of BlogPage.
     # Empty list means that no child content types are allowed.
@@ -249,10 +245,8 @@ class ArticlePage(Page):
             "article_person_relationship", label="Author(s)", panels=None, min_num=1
         ),
         MultiFieldPanel(
-            [
-                FieldPanel("categories", widget=forms.CheckboxSelectMultiple)
-            ],
-            heading="Categories"
+            [FieldPanel("categories", widget=forms.CheckboxSelectMultiple)],
+            heading="Categories",
         ),
         FieldPanel("date_published"),
         FieldPanel("body"),
