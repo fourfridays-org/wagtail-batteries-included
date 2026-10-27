@@ -1,8 +1,10 @@
 boto3==1.43.36
 certifi==2026.10.23
-Django==5.2.18
+Django==6.1.2
 django-anymail[mailgun]==15.2
 dj-database-url==3.1.2
+# django-filter is pinned to a version that is compatible with Django 6.1.2.
+django-filter>=26.2,<27
 django-storage-url==0.12.1
 django-storages==1.14.6
 fontawesomefree==6.6.0
