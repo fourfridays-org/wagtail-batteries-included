@@ -4,7 +4,10 @@ View demo website running at: https://wbi.fourfridays.com/
 
 # Running locally
 
-To run this repository locally please make sure to have docker and docker-compose installed on your computer.
+To run this repository locally, install Docker and Docker Compose. To work directly
+on the Python project, install Python 3.15.3 and [uv](https://docs.astral.sh/uv/),
+then run `uv sync --locked` from the repository root. Run Django commands through
+`uv run`, for example `uv run python manage.py check`.
 
 ### Steps:
 1. Clone repo from master branch

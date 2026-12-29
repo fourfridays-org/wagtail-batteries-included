@@ -1,4 +1,7 @@
-FROM python:3.13-slim-bookworm
+FROM python:3.15.3-slim-bookworm
+
+# Use a pinned uv release for reproducible dependency installation.
+COPY --from=ghcr.io/astral-sh/uv:0.14.0 /uv /uvx /bin/
 
 # Force Python stdout and stderr streams to be unbuffered.
 ENV PYTHONUNBUFFERED=1
@@ -19,11 +22,13 @@ RUN apt-get update --yes --quiet && apt-get install --yes --quiet \
 # Set the working directory
 WORKDIR /app
 
-# Copy the repository files to it
-COPY requirements.* /app/
-RUN python -m pip install --upgrade pip \
-    && python -m pip install --upgrade pip-tools wheel python-magic \
-    && python -m pip install -r requirements.txt
+# Install into the container's system Python. Keep this layer ahead of the
+# source copy so dependency installs stay cached.
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_PROJECT_ENVIRONMENT=/usr/local
+COPY pyproject.toml uv.lock /app/
+RUN uv sync --locked --no-dev
 
 COPY . /app
 RUN python manage.py collectstatic --noinput --clear
