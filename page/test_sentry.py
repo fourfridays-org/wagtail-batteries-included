@@ -5,7 +5,7 @@ from unittest.mock import Mock
 from gunicorn.config import Config
 from gunicorn.http.wsgi import Response
 
-from pages.sentry import filter_sentry_event
+from page.sentry import filter_sentry_event
 
 
 class SentryEventFilterTests(unittest.TestCase):
